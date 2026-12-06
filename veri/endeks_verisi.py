@@ -255,6 +255,29 @@ def tufe_adaylari(anahtar):
     return "TÜFE grupları: " + "; ".join(satirlar)
 
 
+AYLIK_ANAHTARLAR = ("tufe", "mevduat_3ay", "ufe", "usd", "eur", "altin", "gumus", "bist", "konut")
+
+
+def onceki_ile_onar(cikti, onceki):
+    """EVDS geçmiş bir ay için 0 ya da boşluk dönerse (ör. Yİ-ÜFE 2014-01 = 0.0,
+    Aralık 2026) o ayı önceki yayındaki geçerli değerle doldurur. Serinin son ayı
+    asla onarılmaz; o gerçekten yeni veri olmalı. Onarılan ayları döndürür."""
+    onarilan = []
+    for anahtar in AYLIK_ANAHTARLAR:
+        yeni = cikti.get(anahtar, {}).get("aylar")
+        eski = (onceki or {}).get(anahtar, {}).get("aylar") or {}
+        if not yeni:
+            continue
+        son = max(yeni)
+        for a, d in yeni.items():
+            if a != son and not (isinstance(d, (int, float)) and d > 0):
+                e = eski.get(a)
+                if isinstance(e, (int, float)) and e > 0:
+                    yeni[a] = e
+                    onarilan.append(f"{anahtar} {a}: {d} → {e}")
+    return onarilan
+
+
 def denetle(cikti):
     tufe = cikti["tufe"]["aylar"]
     if len(tufe) < 36:
@@ -304,7 +327,7 @@ def altin_al(anahtar, bugun):
     return {a: round(d, 2) for a, d in zincirle([bist, eski]).items()}
 
 
-def olustur(anahtar, bugun):
+def olustur(anahtar, bugun, onceki=None):
     tufe_kodlari, tufe = tufe_al(anahtar, bugun)
     mevduat = aylik_seri(MEVDUAT_KODU, anahtar, bugun, ortalama=True)
     ufe = aylik_seri(UFE_KODU, anahtar, bugun)
@@ -385,13 +408,23 @@ def olustur(anahtar, bugun):
             },
         },
     }
+    for satir in onceki_ile_onar(cikti, onceki):
+        print(f"::warning::EVDS geçersiz değer döndü, önceki yayındaki değer kullanıldı: {satir}")
     denetle(cikti)
     return cikti
 
 
+def onceki_oku(yol):
+    try:
+        with open(yol, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
 def main():
     hedef = sys.argv[1] if len(sys.argv) > 1 else "endeksly.json"
-    cikti = olustur(anahtar_oku(), dt.date.today())
+    cikti = olustur(anahtar_oku(), dt.date.today(), onceki_oku(hedef))
     with open(hedef, "w", encoding="utf-8") as f:
         json.dump(cikti, f, ensure_ascii=False, separators=(",", ":"))
     t = cikti["tufe"]["aylar"]

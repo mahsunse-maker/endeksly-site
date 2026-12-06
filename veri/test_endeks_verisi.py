@@ -98,5 +98,18 @@ class Testler(unittest.TestCase):
         with self.assertRaises(SystemExit):
             ev.denetle(cikti)  # aylık sıçrama
 
+    def test_gecmis_gecersiz_ay_onceki_yayindan_onarilir(self):
+        onceki = {"ufe": {"aylar": {"2014-01": 229.1, "2026-10": 5998.51}}}
+        cikti = {"ufe": {"aylar": {"2013-12": 221.74, "2014-01": 0.0, "2026-10": 5998.51, "2026-11": 6076.82}}}
+        onarilan = ev.onceki_ile_onar(cikti, onceki)
+        self.assertEqual(cikti["ufe"]["aylar"]["2014-01"], 229.1)
+        self.assertEqual(len(onarilan), 1)
+        # Son ay onarılmaz; önceki yayında olmayan bozuk ay da onarılmaz.
+        cikti = {"ufe": {"aylar": {"2013-12": 0.0, "2026-11": 0.0}}}
+        self.assertEqual(ev.onceki_ile_onar(cikti, {"ufe": {"aylar": {"2026-11": 6000.0}}}), [])
+        self.assertEqual(cikti["ufe"]["aylar"]["2026-11"], 0.0)
+        self.assertEqual(ev.onceki_ile_onar(cikti, None), [])
+
+
 if __name__ == "__main__":
     unittest.main()
