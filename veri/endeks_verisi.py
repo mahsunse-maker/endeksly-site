@@ -34,7 +34,7 @@ ANAHTAR_DOSYASI = os.path.expanduser("~/.config/endeksly/evds_anahtari")
 TUFE_KODLARI = ["TP.TUKFIY2025.GENEL", "TP.GENENDEKS.T1"]
 UYUM_SINIRI = 0.1  # yıllık değişimde en fazla 0,1 puan fark
 MEVDUAT_KODU = "TP.TRY.MT02"  # 3 aya kadar vadeli TL mevduat (akım, %)
-UFE_KODU = "TP.TUFE1YI.T1"  # Yurt içi üretici fiyat endeksi (2003=100)
+UFE_KODU = "TP.YURTICIUFE.BE36"  # Yurt içi üretici fiyat endeksi (2003=100); eski kod TP.TUFE1YI.T1 Aralık 2026da kapandı
 USD_KODU = "TP.DK.USD.S.YTL"  # ABD doları döviz satış kuru (günlük → aylık ortalama)
 # Altın (TL/gram): 2018'den beri Borsa İstanbul ağırlıklı ortalama (TL/kg),
 # öncesi Ankara Kuyumcular Odası külçe altın satış fiyatı (Mayıs 2026'da kesildi).
